@@ -1,0 +1,4 @@
+# GeoIP database: large, separately licensed, fetched with --fetch-geoip
+data/
+__pycache__/
+*.pyc

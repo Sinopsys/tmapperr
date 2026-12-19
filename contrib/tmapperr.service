@@ -1,0 +1,17 @@
+# systemd user unit. Adjust the paths and options, then:
+#   cp contrib/tmapperr.service ~/.config/systemd/user/
+#   systemctl --user enable --now tmapperr
+[Unit]
+Description=tmapperr - live map of torrent peers
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/tmapperr
+ExecStart=/usr/bin/python3 %h/tmapperr/tmapperr.py --client transmission --url 127.0.0.1:9091
+# Credentials, if the client needs them:
+# Environment=TMAPPERR_USER=admin
+# Environment=TMAPPERR_PASSWORD=secret
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
