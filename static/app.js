@@ -202,6 +202,11 @@
     const dot = el.firstChild;
     dot.addEventListener('mouseenter', (e) => { hoverKey = key; el.classList.add('hl'); showTip(e); });
     dot.addEventListener('mousemove', moveTip);
+    // The dot sits above the canvas and swallows the wheel; pass it on so zoom works over a marker.
+    dot.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      globe.renderer().domElement.dispatchEvent(new WheelEvent('wheel', e));
+    }, { passive: false });
     dot.addEventListener('mouseleave', () => {
       hoverKey = null;
       el.classList.toggle('hl', pinnedKey === key || selectedKey === key);
