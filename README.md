@@ -10,17 +10,6 @@ Python 3.8+ — no packages to install, no build step.
 
 ![tmapperr showing download arcs from a dozen cities converging on one point](tmapperr.png)
 
-## What you see
-
-- **Arcs** between you and each city. Cyan is download, amber is upload. The
-  dashes travel in the direction the data moves, and get thicker and faster with
-  the transfer rate. Thin grey lines are peers that are connected but idle.
-- **City markers**, sized by the number of peers there. Hover one for its peers.
-- **Left panel**: current rates, a five-minute history, and the torrents that have
-  peers. Click a torrent to show only its peers on the map.
-- **Right panel**: cities, busiest first. Click one to zoom in on it and list
-  every peer there together with the torrent it is on.
-
 ## Quick start
 
 From a checkout of this repository:
