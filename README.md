@@ -8,6 +8,8 @@ fast.
 It works with Transmission, qBittorrent and Deluge, and needs nothing but
 Python 3.8+ — no packages to install, no build step.
 
+![tmapperr showing download arcs from a dozen cities converging on one point](tmapperr.png)
+
 ## What you see
 
 - **Arcs** between you and each city. Cyan is download, amber is upload. The
