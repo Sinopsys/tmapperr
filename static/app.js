@@ -35,6 +35,8 @@
   let hoverKey = null;                 // marker key whose tooltip is open
   let pinnedKey = null;                // marker highlighted from the cities list
   let selectedKey = null;              // city expanded in the cities list
+  let zoomScale = 1;                   // arc and ring size factor for the current camera height
+  let styledAlt = 0;                   // camera altitude zoomScale was last computed for
   let framed = false;                  // camera has been pointed at the network once
   let polySig = '';
   let countryPeers = {};
@@ -139,7 +141,9 @@
     const len = dist * toRad;
     return scale * len / 2 + Math.min(0.004, len * 0.5);
   };
-  const strokeFor = (rate) => clamp(0.1 + 0.15 * Math.log10(1 + rate / 1024), 0.12, 0.85);
+  // Arc thickness is an angle on the globe, so it has to shrink as the camera comes down,
+  // or a line that looks thin from orbit fills the screen at street level.
+  const strokeFor = (rate) => clamp(0.08 + 0.11 * Math.log10(1 + rate / 1024), 0.1, 0.55) * zoomScale;
   const dashTimeFor = (rate, dist) => {
     // busier flows move faster; longer arcs take proportionally longer so speed looks even
     const base = clamp(3400 - 520 * Math.log10(1 + rate / 1024), 1300, 3400);
@@ -171,7 +175,7 @@
           put(`${pl.key}|${dir}|track`, { ...ends, label, color: [rgba(c, 0.1), rgba(c, 0.5)], stroke: null, dashLen: 1, dashGap: 0, dashTime: 0 });
           put(`${pl.key}|${dir}|flow`, {
             ...ends, label, color: [rgba(c, 0.3), rgba(c, 1)],
-            stroke: Math.min(strokeFor(rate), Math.max(dist * 0.1, 0.004)),  // never fatter than the arc is long
+            stroke: Math.min(strokeFor(rate), dist * 0.1),  // never fatter than the arc is long
             dashLen: 0.3, dashGap: 0.22, dashTime: dashTimeFor(rate, dist),
           });
         };
@@ -259,9 +263,11 @@
     if (home) {
       const down = aggs.reduce((s, a) => s + a.down, 0), up = aggs.reduce((s, a) => s + a.up, 0);
       // at home: download ripples converge inward, upload ripples radiate outward
-      if (down > 0) put('@home|down', { lat: home.lat, lng: home.lng, rgb: RGB.down, alpha: 0.75, maxR: 3.2, speed: -1.6, period: 1100 });
-      if (up > 0) put('@home|up', { lat: home.lat, lng: home.lng, rgb: RGB.up, alpha: 0.75, maxR: 3.2, speed: 1.6, period: 1100 });
-      if (!down && !up) put('@home|idle', { lat: home.lat, lng: home.lng, rgb: [255, 255, 255], alpha: 0.35, maxR: 2.2, speed: 0.8, period: 2600 });
+      const homeR = 3.2 * zoomScale;   // ripples keep their on-screen size at any zoom
+      const at = { lat: home.lat, lng: home.lng, maxR: homeR };
+      if (down > 0) put('@home|down', { ...at, rgb: RGB.down, alpha: 0.75, speed: -homeR / 2, period: 1100 });
+      if (up > 0) put('@home|up', { ...at, rgb: RGB.up, alpha: 0.75, speed: homeR / 2, period: 1100 });
+      if (!down && !up) put('@home|idle', { ...at, rgb: [255, 255, 255], alpha: 0.35, speed: homeR / 4, period: 2600 });
       let n = 0;
       for (const a of aggs) {            // the busiest remote cities pulse too
         if (n >= 10 || (!a.down && !a.up)) break;
@@ -269,7 +275,7 @@
         if (dist < SAME_SPOT_DEG) continue;
         n++;
         const dir = a.down >= a.up ? 'down' : 'up';
-        const maxR = clamp(dist * 0.3, 0.02, 1.5);   // small next to home, so it does not swallow it
+        const maxR = Math.min(dist * 0.3, 1.5 * zoomScale);   // small next to home, so it does not swallow it
         put(`${a.place.key}|${dir}`, {
           lat: a.place.lat, lng: a.place.lng, rgb: RGB[dir], alpha: 0.6,
           maxR, speed: (dir === 'down' ? 0.6 : -0.6) * maxR, period: 1500,
@@ -331,8 +337,10 @@
     tip.style.left = `${Math.max(8, x)}px`;
     tip.style.top = `${Math.max(8, y)}px`;
   }
-  function showTip(e) { fillTip(); tip.hidden = false; moveTip(e); }
-  function hideTip() { tip.hidden = true; }
+  // The library keeps showing its own tooltip for whatever arc lies under the marker;
+  // the body class hides it while ours is open.
+  function showTip(e) { fillTip(); tip.hidden = false; document.body.classList.add('tip-open'); moveTip(e); }
+  function hideTip() { tip.hidden = true; document.body.classList.remove('tip-open'); }
 
   // ----------------------------------------------------------------- panels
   function renderHeader() {
@@ -464,8 +472,21 @@
   }
 
   // ------------------------------------------------------------------- loop
+  function setZoom(altitude) {
+    styledAlt = altitude;
+    zoomScale = clamp(altitude / 1.6, 0.0015, 1.25);
+  }
+  // Re-size arcs and ripples while zooming, but only once the height has changed noticeably.
+  globe.onZoom((pov) => {
+    if (!data || !(pov.altitude > 0) || Math.abs(Math.log(pov.altitude / styledAlt)) < 0.1) return;
+    setZoom(pov.altitude);
+    syncArcs(data.home);
+    syncRings(data.home);
+  });
+
   function render() {
     if (filter !== null && !data.torrents.some((t) => t.id === filter)) filter = null;
+    setZoom(globe.pointOfView().altitude);
     aggs = aggregate();
     const home = data.home;
     syncArcs(home);

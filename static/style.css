@@ -280,7 +280,16 @@ html, body {
 
 .mk.home { --s: 12px; --c: #ffffff; z-index: 2; }
 .mk.home .dot { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 18px #fff; }
-.mk.home .lbl { display: block; font-weight: 600; top: -11px; padding: 3px 8px; border-color: rgba(255, 255, 255, 0.35); }
+/* the home label sits to the left of its dot so a neighbouring city's label does not cover it */
+.mk.home .lbl {
+  display: block;
+  left: auto;
+  right: calc(var(--s) / 2 + 7px);
+  top: -11px;
+  padding: 3px 8px;
+  font-weight: 600;
+  border-color: rgba(255, 255, 255, 0.35);
+}
 
 /* ---- tooltips (ours for markers, the library's for arcs) ---- */
 #tip, .float-tooltip-kap {
@@ -297,7 +306,7 @@ html, body {
   pointer-events: none;
 }
 .float-tooltip-kap { position: absolute; }
-.float-tooltip-kap:empty { display: none !important; }
+.float-tooltip-kap:empty, body.tip-open .float-tooltip-kap { display: none !important; }
 .tt-title { font-weight: 600; font-size: 13px; }
 .tt-sub { color: var(--muted); margin-bottom: 6px; }
 .tt-rates { font-family: var(--mono); margin-bottom: 6px; }
