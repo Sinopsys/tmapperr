@@ -1,5 +1,7 @@
 # tmapperr
 
+(yes, vibe-coded dogshit, agreed)
+
 A live map of the peers your torrent client is connected to. tmapperr polls the
 client, looks every peer up in a local GeoIP database, and draws the traffic on a
 globe: which cities you are downloading from, which you are uploading to, and how
