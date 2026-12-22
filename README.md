@@ -14,7 +14,7 @@ Python 3.8+ — no packages to install, no build step.
 
 A one-minute tour:
 
-<video src="demo.mp4" controls muted loop width="100%"><a href="demo.mp4">demo.mp4</a></video>
+<video src="demo_.mp4" controls muted loop width="100%"><a href="demo_.mp4">demo_.mp4</a></video>
 
 ## Quick start
 
