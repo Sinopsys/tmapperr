@@ -13,8 +13,8 @@ Python 3.8+ — no packages to install, no build step.
 ![tmapperr showing download arcs from a dozen cities converging on one point](tmapperr.png)
 
 A one-minute tour:
+https://github.com/user-attachments/assets/192ef773-dc91-44a1-9e72-9ab76a4bfc02
 
-<video src="demo_.mp4" controls muted loop width="100%"><a href="demo_.mp4">demo_.mp4</a></video>
 
 ## Quick start
 
